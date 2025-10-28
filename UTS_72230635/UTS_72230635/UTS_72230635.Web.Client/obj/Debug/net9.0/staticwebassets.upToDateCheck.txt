@@ -1,0 +1,4 @@
+wwwroot\appsettings.Development.json
+wwwroot\appsettings.json
+C:\Users\Hp\source\repos\UTS_72230635\UTS_72230635\UTS_72230635.Web.Client\wwwroot\appsettings.Development.json
+C:\Users\Hp\source\repos\UTS_72230635\UTS_72230635\UTS_72230635.Web.Client\wwwroot\appsettings.json

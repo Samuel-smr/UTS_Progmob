@@ -1,0 +1,7 @@
+wwwroot\app.css
+wwwroot\bootstrap\bootstrap.min.css
+wwwroot\bootstrap\bootstrap.min.css.map
+wwwroot\favicon.png
+C:\Users\Hp\source\repos\UTS_72230635\UTS_72230635\UTS_72230635.Shared\wwwroot\bootstrap\bootstrap.min.css.map
+C:\Users\Hp\source\repos\UTS_72230635\UTS_72230635\UTS_72230635.Shared\wwwroot\bootstrap\bootstrap.min.css
+C:\Users\Hp\source\repos\UTS_72230635\UTS_72230635\UTS_72230635.Shared\wwwroot\app.css

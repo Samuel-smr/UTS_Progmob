@@ -1,0 +1,198 @@
+﻿@page "/courses"
+@using System.Net.Http
+@using System.Net.Http.Json
+@inject HttpClient Http
+@using UTS_72230635.Shared.DTO
+@using UTS_72230635.Shared.Services
+@inject ICourseService CourseService
+@inject ITrainerService TrainerService
+
+<div class="container my-5">
+    <h2 class="text-center fw-bold text-primary mb-4">
+        🎓 Daftar Kursus Online
+    </h2>
+
+    <!-- Pencarian dan tombol -->
+    <div class="d-flex justify-content-center mb-4 flex-wrap gap-2">
+        <input class="form-control w-50" placeholder="🔍 Cari kursus berdasarkan judul atau deskripsi..."
+               @bind="search" @bind:event="oninput" />
+        <button class="btn btn-primary" @onclick="LoadData">
+            <i class="bi bi-search"></i> Cari
+        </button>
+        <button class="btn btn-success" @onclick="AddNewCourse">
+            <i class="bi bi-journal-plus"></i> Tambah Kursus
+        </button>
+        <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Kembali ke Halaman Utama
+        </a>
+    </div>
+
+    <!-- Daftar Course -->
+    @if (courses == null)
+    {
+        <p class="text-center text-muted">Memuat data kursus...</p>
+    }
+    else if (!courses.Any())
+    {
+        <div class="alert alert-info text-center shadow-sm">
+            Belum ada data kursus. Klik <strong>Tambah Kursus</strong> untuk menambahkan.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var c in courses)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png"
+                             class="card-img-top p-3" alt="course image">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary fw-bold">@c.Title</h5>
+                            <p class="text-muted small">@c.Description</p>
+                            <p><strong>Level:</strong> @c.Level</p>
+                            <p><strong>Harga:</strong> Rp @String.Format("{0:N0}", c.Price)</p>
+                            <p class="text-secondary small">
+                                <i class="bi bi-person-circle"></i> 
+                                @((c.Trainer != null) ? c.Trainer.Name : $"Trainer ID: {c.TrainerId}")
+                            </p>
+
+                            <div class="mt-3 d-flex justify-content-between">
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => EditCourse(c)">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteCourse(c.CourseId)">
+                                    <i class="bi bi-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Form Tambah/Edit Course -->
+    @if (editingCourse != null)
+    {
+        <div class="card mt-5 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3 text-primary">
+                    @(editingCourse.CourseId == 0 ? "🆕 Tambah Kursus Baru" : "✏️ Edit Kursus")
+                </h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input class="form-control" placeholder="Judul Kursus" @bind="editingCourse.Title" />
+                    </div>
+                    <div class="col-md-6">
+                        <input class="form-control" placeholder="Level (Pemula / Menengah / Lanjut)" @bind="editingCourse.Level" />
+                    </div>
+                    <div class="col-md-6">
+                        <input class="form-control" placeholder="Harga (Rp)" type="number" @bind="editingCourse.Price" />
+                    </div>
+                    <div class="col-md-6">
+                        <select class="form-select" @bind="editingCourse.TrainerId">
+                            <option value="">-- Pilih Trainer --</option>
+                            @foreach (var t in trainers)
+                            {
+                                <option value="@t.TrainerId">@t.Name (@t.Expertise)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <textarea class="form-control" placeholder="Deskripsi kursus" rows="3" @bind="editingCourse.Description"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                    <button class="btn btn-success me-2" @onclick="SaveCourse">
+                        <i class="bi bi-check-circle"></i> Simpan
+                    </button>
+                    <button class="btn btn-secondary" @onclick="CancelEdit">
+                        <i class="bi bi-x-circle"></i> Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<CourseDto>? courses;
+    private List<TrainerDto>? trainers;
+    private CourseDto? editingCourse;
+    private string? search;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTrainerList();
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            var url = "api/course";
+            if (!string.IsNullOrWhiteSpace(search))
+                url += $"?search={search}";
+
+            courses = await Http.GetFromJsonAsync<List<CourseDto>>(url);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"🔥 ERROR LoadData: {ex.Message}");
+            courses = new List<CourseDto>();
+        }
+    }
+
+    private async Task LoadTrainerList()
+    {
+        try
+        {
+            trainers = await Http.GetFromJsonAsync<List<TrainerDto>>("api/trainer");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"🔥 ERROR LoadTrainerList: {ex.Message}");
+            trainers = new List<TrainerDto>();
+        }
+    }
+
+    private void AddNewCourse() => editingCourse = new CourseDto();
+
+    private void EditCourse(CourseDto c)
+    {
+        editingCourse = new CourseDto
+        {
+            CourseId = c.CourseId,
+            Title = c.Title,
+            Description = c.Description,
+            Price = c.Price,
+            Level = c.Level,
+            TrainerId = c.TrainerId
+        };
+    }
+
+    private async Task SaveCourse()
+    {
+        if (editingCourse == null) return;
+
+        if (editingCourse.CourseId == 0)
+            await CourseService.AddAsync(editingCourse);
+        else
+            await CourseService.UpdateAsync(editingCourse);
+
+        editingCourse = null;
+        await LoadData();
+    }
+
+    private async Task DeleteCourse(int id)
+    {
+        await CourseService.DeleteAsync(id);
+        await LoadData();
+    }
+
+    private void CancelEdit() => editingCourse = null;
+}

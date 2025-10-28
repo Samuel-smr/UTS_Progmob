@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "UTS_72230635\\UTS_72230635.Web\\UTS_72230635.Web.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "UTS_72230635.Backend\\UTS_72230635.Backend.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

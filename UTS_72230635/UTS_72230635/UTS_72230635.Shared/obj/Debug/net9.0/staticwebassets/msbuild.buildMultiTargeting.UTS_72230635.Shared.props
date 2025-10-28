@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\UTS_72230635.Shared.props" />
+</Project>

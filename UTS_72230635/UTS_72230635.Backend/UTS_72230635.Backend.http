@@ -1,0 +1,6 @@
+@UTS_72230635.Backend_HostAddress = http://localhost:5294
+
+GET {{UTS_72230635.Backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
